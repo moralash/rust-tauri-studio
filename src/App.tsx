@@ -5,6 +5,7 @@ import { ConsolePanel } from "./components/ConsolePanel";
 import { Explorer } from "./components/Explorer";
 import { Logo } from "./components/Logo";
 import { NewProjectModal } from "./components/NewProjectModal";
+import { McPanel } from "./components/McPanel";
 import { Welcome } from "./components/Welcome";
 import { api } from "./lib/api";
 import type {
@@ -58,6 +59,7 @@ export default function App() {
   const [recents, setRecents] = useState<RecentProject[]>(loadRecents);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [toast, setToast] = useState<{ message: string; kind: "ok" | "error" } | null>(null);
+  const [showMcPanel, setShowMcPanel] = useState(false);
 
   const toastTimer = useRef<number | undefined>(undefined);
   const logId = useRef(0);
@@ -316,6 +318,9 @@ export default function App() {
               <button className="btn btn-danger" onClick={stop} disabled={!running}>
                 Stop
               </button>
+              <button className="btn btn-ghost" onClick={() => setShowMcPanel(true)}>
+                MCP
+              </button>
             </>
           )}
         </div>
@@ -426,6 +431,10 @@ export default function App() {
 
       {modalOpen && (
         <NewProjectModal onClose={() => setModalOpen(false)} onCreated={handleCreated} />
+      )}
+
+      {showMcPanel && (
+        <McPanel onClose={() => setShowMcPanel(false)} />
       )}
 
       {toast && <div className={`toast ${toast.kind}`}>{toast.message}</div>}

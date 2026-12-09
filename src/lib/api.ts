@@ -33,6 +33,10 @@ export const api = {
 
   reveal: (path: string) => invoke<void>("reveal_in_folder", { path }),
 
+  mcpConnect: (url: string) => invoke("mcp_connect", { url }),
+
+  launchEmulator: (avdName: string) => invoke("launch_android_emulator", { avd_name: avdName }),
+
   pickDirectory: async (): Promise<string | null> => {
     const result = await open({ directory: true, multiple: false, title: "Choose a folder" });
     return typeof result === "string" ? result : null;

@@ -75,6 +75,32 @@ struct Toolchain {
     npm: String,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct McpConnectRequest {
+    url: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct McpConnectResponse {
+    success: bool,
+    message: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LaunchEmulatorRequest {
+    avd_name: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LaunchEmulatorResponse {
+    started: bool,
+    message: String,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateProjectOpts {
@@ -564,6 +590,31 @@ fn task_running(state: State<'_, TaskState>) -> bool {
         .unwrap_or(false)
 }
 
+#[tauri::command]
+fn mcp_connect(req: McpConnectRequest) -> Result<McpConnectResponse, String> {
+    let msg = format!("MCP connection acknowledged: {}", req.url);
+    Ok(McpConnectResponse {
+        success: true,
+        message: msg,
+    })
+}
+
+#[tauri::command]
+fn launch_android_emulator(req: LaunchEmulatorRequest) -> Result<LaunchEmulatorResponse, String> {
+    let avd = req.avd_name.trim();
+    if avd.is_empty() {
+        return Err("AVD name is required.".into());
+    }
+    let _child = Command::new("emulator")
+        .args(&["-avd", avd])
+        .spawn()
+        .map_err(|e| format!("Failed to launch emulator: {}", e))?;
+    Ok(LaunchEmulatorResponse {
+        started: true,
+        message: format!("Android emulator starting with AVD '{}'.", avd),
+    })
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -578,7 +629,9 @@ pub fn run() {
             reveal_in_folder,
             start_task,
             stop_task,
-            task_running
+            task_running,
+            mcp_connect,
+            launch_android_emulator
         ])
         .run(tauri::generate_context!())
         .expect("error while running Rust Studio");
